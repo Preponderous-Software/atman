@@ -247,12 +247,19 @@ function colourCount(png) {
 
   // Save, reload, and the player is where and when they were, with their pots
   // (and the sound still off).
+  // The note may already say "Saved in this browser" from an autosave (every
+  // two minutes of play, so on a slow runner before this point): clear it, so
+  // that the wait below is for this save's own flush to IndexedDB, not an
+  // earlier one, and the reload cannot outrun it.
+  await page.evaluate(() => { document.getElementById('saveNote').textContent = ''; });
   await page.locator('#saveBtn').click();
+  // The click saves at once (the flush to IndexedDB follows): what was saved
+  // is what the game shows now, not after the wait, while the clock runs on.
+  const saved = await status();
   await page.waitForFunction(() => /Saved in this browser/.test(document.getElementById('saveNote').textContent), null,
     { timeout: 20000 }).catch(() => {});
   const note = await page.locator('#saveNote').innerText();
   if (!/Saved in this browser/.test(note)) await fail('the save note did not confirm: ' + note);
-  const saved = await status();
   await open();
   const back = await status();
   console.log(`after a reload: at (${back.x}, ${back.z}) at ${back.clock}, made ${JSON.stringify(back.made)}; "${back.message}"`);
