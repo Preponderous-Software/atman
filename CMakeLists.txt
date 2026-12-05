@@ -86,11 +86,24 @@ target_include_directories(atman_codex PUBLIC src)
 target_link_libraries(atman_codex PUBLIC atman_sim PRIVATE atman_stb)
 atman_warnings(atman_codex)
 
-# Saves: the checksummed save format (Kindling's), slot files, and the
-# previous save kept. No engine.
-add_library(atman_save STATIC src/save/save.cpp src/save/sha256.cpp)
+# Saves: Atman's World in Strata's save container (modules/blobsave: the
+# checksummed format, Kindling's, slot files and the previous save kept). Only
+# that module is fetched here, with SOURCE_SUBDIR, so the rules and tests stay
+# engine-free; ATMAN_BLOBSAVE_REF is its own pin, apart from the engine's
+# ATMAN_STRATA_REF below, so moving one never moves the other. A local
+# checkout: -DFETCHCONTENT_SOURCE_DIR_STRATA_BLOBSAVE=<path>.
+include(FetchContent)
+set(ATMAN_BLOBSAVE_REF "af5f0c72385f21e245e98d5dbbf6f93e41a21912" CACHE STRING
+    "Strata commit for modules/blobsave, the save container (a full commit SHA)")
+FetchContent_Declare(strata_blobsave
+  GIT_REPOSITORY https://github.com/Preponderous-Software/strata.git
+  GIT_TAG ${ATMAN_BLOBSAVE_REF}
+  SOURCE_SUBDIR modules/blobsave)
+FetchContent_MakeAvailable(strata_blobsave)
+
+add_library(atman_save STATIC src/save/save.cpp)
 target_include_directories(atman_save PUBLIC src)
-target_link_libraries(atman_save PUBLIC atman_sim)
+target_link_libraries(atman_save PUBLIC atman_sim strata::blobsave)
 atman_warnings(atman_save)
 
 # Sound: what the valley sounds like (cues, from the world) and the synth that
@@ -102,7 +115,7 @@ atman_warnings(atman_audio)
 
 if(ATMAN_BUILD_TESTS)
   enable_testing()
-  foreach(t movement clock rope clay chores states autopilot determinism geometry codex saves save_playon audio)
+  foreach(t movement clock rope clay chores states autopilot determinism geometry codex saves save_playon save_compat audio)
     add_executable(test_${t} tests/test_${t}.cpp)
     target_link_libraries(test_${t} PRIVATE atman_sim atman_geometry atman_codex atman_save atman_audio)
     target_include_directories(test_${t} PRIVATE tests)
@@ -116,6 +129,7 @@ if(ATMAN_BUILD_TESTS)
   # Saves written by earlier versions, which must still load.
   target_compile_definitions(test_saves PRIVATE ATMAN_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
   target_compile_definitions(test_save_playon PRIVATE ATMAN_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+  target_compile_definitions(test_save_compat PRIVATE ATMAN_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
 endif()
 
 # ---------------------------------------------------------------- the game on Strata
