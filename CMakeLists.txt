@@ -93,7 +93,7 @@ atman_warnings(atman_codex)
 # ATMAN_STRATA_REF below, so moving one never moves the other. A local
 # checkout: -DFETCHCONTENT_SOURCE_DIR_STRATA_BLOBSAVE=<path>.
 include(FetchContent)
-set(ATMAN_BLOBSAVE_REF "30ce8cec23d712ba647e3896d012a93935d5ba15" CACHE STRING
+set(ATMAN_BLOBSAVE_REF "805c7b6cd3f0179ad598de5fb6b01c1176100d8d" CACHE STRING
     "Strata commit for modules/blobsave, the save container (a full commit SHA)")
 FetchContent_Declare(strata_blobsave
   GIT_REPOSITORY https://github.com/Preponderous-Software/strata.git
@@ -140,7 +140,7 @@ endif()
 if(ATMAN_WITH_STRATA OR ATMAN_WEB)
   cmake_minimum_required(VERSION 3.24)
   include(FetchContent)
-  set(ATMAN_STRATA_REF "5ea7e14f0e59618179c11fe9784e9b4102acc0f1" CACHE STRING "Strata git ref (a full commit SHA)")
+  set(ATMAN_STRATA_REF "805c7b6cd3f0179ad598de5fb6b01c1176100d8d" CACHE STRING "Strata git ref (a full commit SHA)")
   set(STRATA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(STRATA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
   set(STRATA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
