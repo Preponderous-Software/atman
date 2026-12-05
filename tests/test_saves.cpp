@@ -286,6 +286,8 @@ int main(int argc, char** argv) {
         World prev;
         CHECK(decodeSave(readAll(previousSavePath(slot)), prev, nullptr));
         CHECK(fingerprint(prev) == fingerprint(first));
+        // ... and sets the damaged one aside, byte for byte, never deleting it.
+        CHECK(readAll((fs::path(slot) / "atman.save.damaged").string()) == bytes);
     }
 
     // Saved and loaded halfway, the playthrough ends where it always does.
