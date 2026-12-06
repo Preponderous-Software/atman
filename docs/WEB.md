@@ -104,6 +104,9 @@ the place, the time of day and the pots came back with a "Loaded your save" mess
 stayed off. It then checks that the second village starts new while the first keeps its day, that
 the loading shell finished, and that with WebGL 2 taken away the shell says why and nothing of the
 engine downloads. It uploads its screenshots.
+The harness around these checks (Chromium, `fail`, `open`, `status`, `until`, `colourCount` and the
+loading shell's checks) is Strata's web kit `smoke/`, vendored in `web/strata-kit/smoke/` through
+`web/strata-kit/SOURCES`; `smoke.cjs` keeps only Atman's own checks.
 
 Headless Chromium fakes mouse movement under the pointer lock (it jumps to the cursor and back),
 so the smoke test looks through the same call the page's mouse handler makes; how the mouse feels
