@@ -186,8 +186,11 @@ if(ATMAN_WEB)
     -lidbfs.js
     "-sEXPORTED_FUNCTIONS=_main,_atman_look,_atman_stick,_atman_press,_atman_name,_atman_captured,_atman_help,_atman_sound,_atman_cover,_atman_touch,_atman_text,_atman_captions,_atman_village,_atman_save,_atman_restart,_atman_resize,_atman_status"
     -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString,FS,IDBFS,addRunDependency,removeRunDependency
-    "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
-  set_property(TARGET atman-web APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html")
+    "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    # The save flush (window.StrataIdbfs), vendored from Strata's web kit.
+    "--pre-js=${CMAKE_CURRENT_SOURCE_DIR}/web/strata-kit/strata-idbfs.js")
+  set_property(TARGET atman-web APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    "${CMAKE_CURRENT_SOURCE_DIR}/web/strata-kit/strata-idbfs.js")
   # The loading shell (web/strata-kit, vendored from Strata) and its bridge go
   # inline into the page, with the download's size (web/strata_page.cmake).
   set_property(TARGET atman-web APPEND PROPERTY LINK_DEPENDS
