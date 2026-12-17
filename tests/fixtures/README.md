@@ -44,3 +44,6 @@ request that changes the rules on purpose (the test prints the new line). A fixt
 The format-2 load values are the fingerprints recorded above when 0.2.0 wrote the files. No fingerprint
 was recorded for the format-1 files, so their load values were measured on `main` at `464fbfd`, where
 `tests/test_saves.cpp` already checks `v1-three-pots.save` against a fresh playthrough.
+
+`tests/test_save_compat.cpp` holds a second table, `kFixtures`: the fingerprint each fixture loads as, and
+the SHA-256 of the same World encoded again. A new fixture needs a line there too, and a line is never edited.

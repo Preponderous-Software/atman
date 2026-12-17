@@ -51,13 +51,13 @@ generic features a real consumer needs. Atman may propose engine additions (list
 | `src/bridge/` | The valley as a terrain grid and meshes (`geometry.*`) and their upload to Strata (`scene.*`), which swaps each coil's snake mesh for its rope mesh when the player sees it, a pot for its shards when it breaks, and every clay colour when the lens turns on |
 | `src/codex/` | The codex entries and their plates, built in at compile time by `cmake/embed_codex.cmake`; which entries are open; the PNG decoder (stb_image). No engine. |
 | `src/play/` | The sun, camera and HUD (`view.*`), the codex screen (`codex_screen.*`), and the `Session` that drives a game for either front end: input, the codex, watching the avatar (`session.*`) |
-| `src/save/` | Save format: magic, version, SHA-256, previous save kept. Format 2 added chapter 3's fields; a format 1 save from 0.1.x still loads |
+| `src/save/` | Save format: the World's fields and what makes a World plausible, in Strata's save container (`modules/blobsave`: magic, version, SHA-256, previous save kept). Format 2 added chapter 3's fields; a format 1 save from 0.1.x still loads |
 | `src/audio/` | Sound: what the valley sounds like, worked out from the world (`cues.*`: the steady sounds of the place and hour, and a cue for each thing that happens); the synth that makes every sound from nothing (`synth.*`); and the sound card through miniaudio (`device.*`), silent when there is none. Only `device.*` touches a device. |
 | `app/main.cpp` | Desktop entry point, the headless tour and the headless playthrough |
 | `app/web_main.cpp`, `web/` | Browser entry point, the page shell with touch controls, the loading shell vendored from Strata and its bridge (`strata-kit/`, `strata-boot.js`, `strata_page.cmake`; see [docs/WEB.md](docs/WEB.md#the-loading-shell)), and the smoke test (`smoke/`) |
 | `content/` | Codex entries (`codex/*.json`) and their plates (`plates/*.png`); later dialogue |
 | `tools/plates/` | Offline renderer and checker for verse plates, and the font (see [Text](#text)) |
-| `tools/check_docs.py`, `tools/play-atman.bat` | The docs check CI runs, and the Windows play script that installs the tools, builds and starts the game |
+| `tools/check_docs.py`, `tools/check-strata-web.sh`, `tools/play-atman.bat` | The docs check and the check of the vendored web files, which CI runs, and the Windows play script that installs the tools, builds and starts the game |
 | `tools/make_save_fixtures.cpp` | Writes the format-2 save fixtures in `tests/fixtures/` through the game's own save code ([provenance](tests/fixtures/README.md)) |
 | `third_party/` | stb_image and miniaudio, the game's own copies ([docs/THIRD-PARTY.md](docs/THIRD-PARTY.md)) |
 | `tests/` | Rules tests, a determinism fingerprint, a full autopilot playthrough, saves, codex, geometry and sound |
@@ -80,8 +80,8 @@ generic features a real consumer needs. Atman may propose engine additions (list
 
 ## Mapping the game to Strata
 
-Everything here exists in Strata 0.4.0 (ABI 1.8) unless marked. The game pins Strata v0.7.0
-(ABI 1.12), whose drive channel (since v0.6.0) lets a test harness run it (see [Saves](#saves)).
+Everything here exists in Strata 0.4.0 (ABI 1.8) unless marked. The game pins Strata v0.13.0
+(ABI 1.21). Its drive channel (ABI 1.12) lets a test harness run the game (see [Saves](#saves)).
 
 | Game need | Strata feature | Since |
 |---|---|---|
@@ -104,7 +104,9 @@ Everything here exists in Strata 0.4.0 (ABI 1.8) unless marked. The game pins St
 | Browser (MVP milestone M6) | Strata's WebGL 2 backend under Emscripten, built from source at the pinned commit | v0.4.0 |
 
 Strata is fetched with CMake `FetchContent` at a pinned full commit SHA (`ATMAN_STRATA_REF`), and a
-local checkout can be used with `-DFETCHCONTENT_SOURCE_DIR_STRATA=<path>`.
+local checkout can be used with `-DFETCHCONTENT_SOURCE_DIR_STRATA=<path>`. The save container
+(`modules/blobsave`) is fetched on its own, engine or not, at a pin of its own
+(`ATMAN_BLOBSAVE_REF`, or `-DFETCHCONTENT_SOURCE_DIR_STRATA_BLOBSAVE=<path>`).
 
 ## Text
 
@@ -139,13 +141,16 @@ the translator line says the translation is a working one made for Atman and awa
 
 ## Saves
 
-Saves use Kindling's format (`src/save/`): the magic `ATMANSAV`, a version, the payload length, the
-World field by field in little-endian, and a SHA-256 over the payload. The checksum is checked
-before a byte of the payload is read, every read is bounds-checked, and a decoded World must be
-plausible (finite numbers, a possible clock, pots that match the board, names in plain text)
-before the rules run on it. A save is written to a temporary file and renamed into place, and the
-save it replaces is kept as the previous save. A damaged current save is refused with a message
-and the previous one loads; saving over a damaged save never replaces a good previous one.
+Saves use Kindling's format: the magic `ATMANSAV`, a version, the payload length, the World field by
+field in little-endian, and a SHA-256 over the payload. The container, the bounds-checked reads and
+the slot's files are Strata's `modules/blobsave`, a small library that needs no engine; the World's
+fields and the plausibility check are Atman's own (`src/save/`). The checksum is checked before a
+byte of the payload is read, and a decoded World must be plausible (finite numbers, a possible
+clock, pots that match the board, names in plain text) before the rules run on it. A save is
+written to a temporary file, flushed to the disk (on the desktop), read back and renamed into place, and the save it
+replaces is kept as the previous save (`atman.save.prev`). A damaged current save is refused with a
+message and the previous one loads. Saving over a damaged save never replaces a good previous one:
+the damaged save is set aside as `atman.save.damaged`.
 
 The session (`src/play/session.*`) loads the slot on start, saves every two minutes, on F5, on quit
 and on leaving a village for the other, and loads on F9. What is only on screen is not saved: the
@@ -173,6 +178,7 @@ against it.
 | Geometry | The valley's meshes and terrain are valid for Strata and face outward; each form's pot matches the size the rules give it; the clay lens keeps the village's shape and only the clay's colour; each coil, as snake or rope, lies where the rules put it; and the terrain is the ground the rules walk on (`tests/test_geometry.cpp`) |
 | Codex | Every entry's citation IDs exist in RESEARCH.md, and its plate is up to date (`make_plates.py --check`); each record opens exactly one entry, and every built-in plate decodes (`tests/test_codex.cpp`) |
 | Saves | The checksum gives FIPS 180-4's SHA-256 digests for the standard's messages and for messages ending either side of a block boundary, fed at once or in pieces; round trips at several points of a playthrough (one with a pot waiting for its name); every single-byte flip and a truncation are refused; an impossible World is refused even with a good checksum; the previous save is kept and loads when the current one is damaged; a playthrough saved and loaded in the after-mode still ends on the pinned fingerprint; saves written by 0.1.2 (format 1, in `tests/fixtures/`) load, and the one from the after-mode dreams on its next night; saves written by 0.2.0 (format 2: mid-dream, and the after-mode after the fourth) load and play on; a dream and a deep sleep round-trip (`tests/test_saves.cpp`); and in the browser a save survives a reload (the smoke test) |
+| Save compatibility | Every save in `tests/fixtures/` loads to its pinned state and encodes again to pinned bytes, and each kind of damage to a save is refused with its own message (`tests/test_save_compat.cpp`); played on for a fixed number of ticks, each save lands on the fingerprint in `tests/fixtures/playon.expect` (`tests/test_save_playon.cpp`). CI runs these in a job of their own, with no engine |
 | Audio | Each change in the world brings its cue and nothing else does; the steady sounds follow the place and the hour; every synthesized sound is finite, audible and unclipped, and a busy minute renders the same twice (`tests/test_audio.cpp`) |
 | Headless tour | The desktop app renders fixed camera shots headless, as in Kindling's CI |
 
