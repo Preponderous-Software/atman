@@ -199,7 +199,9 @@ Corrections from people who know this tradition are welcome as issues.
 ## Checking the docs
 
 `python3 tools/check_docs.py` checks that every relative link and heading anchor resolves, and that
-every citation ID (such as [P1]) is defined in RESEARCH.md. CI runs it on every pull request.
+every citation ID (such as [P1]) is defined in RESEARCH.md. It also checks that the Strata commit
+`docs/THIRD-PARTY.md` names is the one `ATMAN_STRATA_REF` pins, so a Strata bump stays red until the
+notices and the version they name have been looked at. CI runs it on every pull request.
 
 ## The codex plates
 
