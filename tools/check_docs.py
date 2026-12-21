@@ -4,7 +4,8 @@
 Citation IDs look like [P1], [C2], [S11], [M2] or [G1]. Each one used in a
 Markdown file must be defined as a table row "| <ID> |" in RESEARCH.md.
 Relative links must point at a file that exists, and an "#anchor" must match a
-heading in the target file. External links are not fetched.
+heading in the target file. External links are not fetched. The Strata commit
+named in docs/THIRD-PARTY.md must be the one ATMAN_STRATA_REF pins.
 
 Usage: python3 tools/check_docs.py  (from anywhere; exits 1 on any problem)
 """
@@ -30,6 +31,27 @@ def slug(heading):
 def anchors(path):
     text = FENCE.sub("", path.read_text(encoding="utf-8"))
     return {slug(h) for h in HEADING.findall(text)}
+
+
+def strata_pin_problems():
+    """The Strata commit named in docs/THIRD-PARTY.md must be the one CMakeLists.txt pins.
+
+    A Strata bump moves ATMAN_STRATA_REF and nothing else, so this is what turns
+    a bump red until the notices (and the version they name) have been looked at.
+    """
+    pin = re.search(r'set\(ATMAN_STRATA_REF "([0-9a-f]{40})"',
+                    (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
+    if not pin:
+        return ["CMakeLists.txt: no full commit SHA found for ATMAN_STRATA_REF"]
+    named = re.search(r"\(the v[0-9.]+ tag,\s+`([0-9a-f]{7,40})`\)",
+                      (ROOT / "docs" / "THIRD-PARTY.md").read_text(encoding="utf-8"))
+    if not named:
+        return ["docs/THIRD-PARTY.md: the Strata tag and commit (\"(the vX.Y.Z tag, `abc1234`)\") are not named"]
+    if not pin.group(1).startswith(named.group(1)):
+        return [f"docs/THIRD-PARTY.md: names Strata commit {named.group(1)}, but CMakeLists.txt "
+                f"pins ATMAN_STRATA_REF at {pin.group(1)[:7]}; check the notices and the version "
+                f"named here and in ARCHITECTURE.md"]
+    return []
 
 
 def main():
@@ -60,6 +82,8 @@ def main():
                 continue
             if anchor and dest.suffix == ".md" and anchor not in anchors(dest):
                 problems.append(f"{rel}: link {target} has no matching heading")
+
+    problems += strata_pin_problems()
 
     for p in problems:
         print(p)
