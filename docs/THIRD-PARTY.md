@@ -3,8 +3,8 @@
 Atman is MIT-licensed (see `LICENSE`). The downloadable builds link in the
 Strata engine and, through it, the components below, and the game's own
 copies of stb_image and miniaudio; every licence here is permissive. Strata
-is fetched at the commit `ATMAN_STRATA_REF` in `CMakeLists.txt` pins (the v0.13.0 tag,
-`805c7b6`), and the Strata sections below are Strata's own licence and
+is fetched at the commit `ATMAN_STRATA_REF` in `CMakeLists.txt` pins (the v0.14.0 tag,
+`d1e149e`), and the Strata sections below are Strata's own licence and
 third-party notices at that commit, less cgltf: only Strata's optional glTF
 module uses it, and Atman does not link that module.
 
