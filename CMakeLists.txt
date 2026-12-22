@@ -133,7 +133,7 @@ if(ATMAN_BUILD_TESTS)
 endif()
 
 # ---------------------------------------------------------------- the game on Strata
-# Strata is fetched at ATMAN_STRATA_REF (the v0.7.0 tag: ABI 1.12, the drive channel), or taken from a local
+# Strata is fetched at ATMAN_STRATA_REF (the v0.14.0 tag: ABI 1.25, the drive channel), or taken from a local
 # checkout with -DFETCHCONTENT_SOURCE_DIR_STRATA=<path>. The desktop game
 # (ATMAN_WITH_STRATA) and the browser game (ATMAN_WEB) share everything but
 # their main().

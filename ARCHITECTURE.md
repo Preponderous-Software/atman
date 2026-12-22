@@ -80,8 +80,8 @@ generic features a real consumer needs. Atman may propose engine additions (list
 
 ## Mapping the game to Strata
 
-Everything here exists in Strata 0.4.0 (ABI 1.8) unless marked. The game pins Strata v0.13.0
-(ABI 1.21). Its drive channel (ABI 1.12) lets a test harness run the game (see [Saves](#saves)).
+Everything here exists in Strata 0.4.0 (ABI 1.8) unless marked. The game pins Strata v0.14.0
+(ABI 1.25). Its drive channel (ABI 1.12) lets a test harness run the game (see [Saves](#saves)).
 
 | Game need | Strata feature | Since |
 |---|---|---|
