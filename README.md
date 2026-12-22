@@ -119,8 +119,7 @@ codex is open.
 ## Build and play
 
 Atman builds with CMake 3.24 or newer and a C++17 compiler. Strata, and the SDL3 it uses, are
-fetched and built along with it, at the commit `ATMAN_STRATA_REF` in `CMakeLists.txt` pins
-(Strata v0.7.0).
+fetched and built along with it, at the commit `ATMAN_STRATA_REF` in `CMakeLists.txt` pins.
 
 ```sh
 cmake -S . -B build
@@ -144,8 +143,9 @@ second village (F6) is saved beside the first, in `default-2` (or `DIR-2`); the 
 size, captions, which village) are in the first's `settings.txt`.
 
 On Linux, SDL3 needs the X11 development packages (`libx11-dev libxext-dev libxcursor-dev libxi-dev
-libxfixes-dev libxrandr-dev libxss-dev`). `cmake -DATMAN_WITH_STRATA=OFF` builds only the
-simulation and its tests, with no engine.
+libxfixes-dev libxrandr-dev libxss-dev`). `cmake -DATMAN_WITH_STRATA=OFF` builds the rules, the
+codex, the saves and the sound's synth with their tests, and no engine or game. It still fetches
+Strata's source, for the small save module (`modules/blobsave`) the saves are built on.
 
 | Input | Action |
 |---|---|
