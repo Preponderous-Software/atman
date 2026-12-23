@@ -115,7 +115,7 @@ atman_warnings(atman_audio)
 
 if(ATMAN_BUILD_TESTS)
   enable_testing()
-  foreach(t movement clock rope clay chores states autopilot determinism geometry codex saves save_playon save_compat audio)
+  foreach(t movement clock rope clay chores states autopilot determinism geometry codex saves save_playon save_compat audio milestones)
     add_executable(test_${t} tests/test_${t}.cpp)
     target_link_libraries(test_${t} PRIVATE atman_sim atman_geometry atman_codex atman_save atman_audio)
     target_include_directories(test_${t} PRIVATE tests)
